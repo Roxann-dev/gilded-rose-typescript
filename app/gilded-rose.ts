@@ -17,7 +17,11 @@ export class GildedRose {
 
   items: Array<Item>;
 
-  constructor(items = [] as Array<Item>) {
+  constructor(items: Array<Item> | null = []) {
+    if (items === null) {
+      throw new Error('items must not be null');
+    }
+
     this.items = items;
   }
 

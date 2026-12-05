@@ -2,8 +2,7 @@ import type { Item } from './gilded-rose';
 import type { ItemUpdater } from './item-updater';
 import { AgedBrieUpdater } from './aged-brie-updater';
 import { BackstagePassUpdater } from './backstage-pass-updater';
-import { ConjuredItemUpdater } from './conjured-item-updater';
-import { NormalItemUpdater } from './normal-item-updater';
+import { DegradingItemUpdater } from './degrading-item-updater';
 import { SulfurasUpdater } from './sulfuras-updater';
 
 /**
@@ -20,8 +19,8 @@ export class ItemUpdaterFactory {
   private readonly updatersByName: Map<string, ItemUpdater>;
 
   constructor() {
-    this.defaultUpdater = new NormalItemUpdater();
-    this.conjuredUpdater = new ConjuredItemUpdater();
+    this.defaultUpdater = new DegradingItemUpdater(1);
+    this.conjuredUpdater = new DegradingItemUpdater(2);
     this.updatersByName = new Map<string, ItemUpdater>([
       [ItemUpdaterFactory.AGED_BRIE, new AgedBrieUpdater()],
       [ItemUpdaterFactory.SULFURAS, new SulfurasUpdater()],
@@ -29,7 +28,15 @@ export class ItemUpdaterFactory {
     ]);
   }
 
-  updaterFor(item: Item): ItemUpdater {
+  updaterFor(item: Item | null | undefined): ItemUpdater {
+    if (item === null || item === undefined) {
+      throw new Error('item must not be null');
+    }
+
+    if (typeof item.name !== 'string') {
+      throw new Error('item name must not be null');
+    }
+
     const updater = this.updatersByName.get(item.name);
     if (updater !== undefined) {
       return updater;
