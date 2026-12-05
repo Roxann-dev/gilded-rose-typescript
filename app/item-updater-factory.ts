@@ -2,6 +2,7 @@ import type { Item } from './gilded-rose';
 import type { ItemUpdater } from './item-updater';
 import { AgedBrieUpdater } from './aged-brie-updater';
 import { BackstagePassUpdater } from './backstage-pass-updater';
+import { ConjuredItemUpdater } from './conjured-item-updater';
 import { NormalItemUpdater } from './normal-item-updater';
 import { SulfurasUpdater } from './sulfuras-updater';
 
@@ -12,12 +13,15 @@ export class ItemUpdaterFactory {
   private static readonly AGED_BRIE = 'Aged Brie';
   private static readonly SULFURAS = 'Sulfuras, Hand of Ragnaros';
   private static readonly BACKSTAGE_PASSES = 'Backstage passes to a TAFKAL80ETC concert';
+  private static readonly CONJURED_PREFIX = 'Conjured';
 
   private readonly defaultUpdater: ItemUpdater;
+  private readonly conjuredUpdater: ItemUpdater;
   private readonly updatersByName: Map<string, ItemUpdater>;
 
   constructor() {
     this.defaultUpdater = new NormalItemUpdater();
+    this.conjuredUpdater = new ConjuredItemUpdater();
     this.updatersByName = new Map<string, ItemUpdater>([
       [ItemUpdaterFactory.AGED_BRIE, new AgedBrieUpdater()],
       [ItemUpdaterFactory.SULFURAS, new SulfurasUpdater()],
@@ -26,6 +30,13 @@ export class ItemUpdaterFactory {
   }
 
   updaterFor(item: Item): ItemUpdater {
-    return this.updatersByName.get(item.name) ?? this.defaultUpdater;
+    const updater = this.updatersByName.get(item.name);
+    if (updater !== undefined) {
+      return updater;
+    }
+
+    return item.name.startsWith(ItemUpdaterFactory.CONJURED_PREFIX)
+      ? this.conjuredUpdater
+      : this.defaultUpdater;
   }
 }
